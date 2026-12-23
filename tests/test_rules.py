@@ -1,9 +1,16 @@
 """Tests for the game rules (game/connect_four.py). Run: python tests/test_rules.py"""
 
+# ==============================================================================
+# [EN] Module: tests/test_rules.py — 16 rule tests including 200 random full games
+# [AR] الملف: ستة عشر اختباراً آلياً لقواعد اللعبة شاملةً محاكاة مئتي مباراة عشوائية كاملة
+# ==============================================================================
+
 import os
 import random
 import sys
 
+# [EN] Add project root to sys.path so imports work regardless of current directory.
+# [AR] إضافة مجلد المشروع الرئيسي لمسار البحث لتسهيل تشغيل الاختبار من أي مسار
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from game.connect_four import ConnectFour
@@ -13,6 +20,8 @@ from game.game_interface import Game
 TOTAL_CELLS = ROWS * COLS   # 42 on a 6x7 board
 
 
+# [EN] Helper that plays a list of 0-based columns sequentially.
+# [AR] دالة مساعدة لتنفيذ سلسلة من الأعمدة بالتتابع للوصول إلى موضع اختبار معين
 def play(game, state, moves):
     """Apply a list of columns one after another and return the final state."""
     for action in moves:
@@ -20,21 +29,29 @@ def play(game, state, moves):
     return state
 
 
+# [EN] Count total discs owned by Player 1 and Player 2 on the board.
+# [AR] حساب إجمالي عدد أقراص اللاعب الأول وأقراص اللاعب الثاني على اللوحة
 def count_discs(state):
     """Return (discs of player 1, discs of player 2)."""
     cells = [cell for row in state.board for cell in row]
     return cells.count(1), cells.count(2)
 
 
+# [EN] Verify ConnectFour properly implements the abstract Game contract.
+# [AR] التحقق من أن صنف اللعبة يطبق الواجهة المجردة بشكل صحيح
 def test_is_a_game():
     assert isinstance(ConnectFour(), Game)
 
 
+# [EN] Verify precomputed 69 winning windows and center-first COLUMN_ORDER.
+# [AR] التحقق من عدد النوافذ الفائزة وترتيب الأعمدة من المنتصف إلى الأطراف
 def test_constants():
     assert len(WINDOWS) == 69
     assert COLUMN_ORDER == (3, 2, 4, 1, 5, 0, 6)
 
 
+# [EN] Verify empty starting board, zero moves played, and Player 1 to move first.
+# [AR] التحقق من بدء اللوحة فارغة تماماً وتصفير العدادات وبداية الدور عند اللاعب الأول
 def test_initial_state():
     game = ConnectFour()
     state = game.initial_state()
@@ -47,11 +64,15 @@ def test_initial_state():
     assert game.utility(state, 1) == 0 and game.utility(state, 2) == 0
 
 
+# [EN] Verify actions() returns legal columns in center-first order.
+# [AR] التحقق من أن دالة الحركات تعيد الأعمدة المتاحة مرتبةً من المنتصف للأطراف
 def test_actions_center_first():
     game = ConnectFour()
     assert game.actions(game.initial_state()) == list(COLUMN_ORDER)
 
 
+# [EN] Verify gravity stacks discs upward from row 0 inside the chosen column.
+# [AR] التحقق من عمل الجاذبية وتراكم الأقراص من الصف السفلي نحو الأعلى
 def test_gravity_stacks_discs():
     game = ConnectFour()
     state = play(game, game.initial_state(), [3, 3, 3])
@@ -62,6 +83,8 @@ def test_gravity_stacks_discs():
     assert state.moves_played == 3
 
 
+# [EN] Verify a full column is removed from actions() and invalid inputs raise ValueError.
+# [AR] التحقق من استبعاد العمود الممتلئ من الحركات المتاحة ورفض القيم الخاطئة برفع خطأ
 def test_full_column_is_illegal():
     game = ConnectFour()
     state = play(game, game.initial_state(), [0] * ROWS)
@@ -76,6 +99,8 @@ def test_full_column_is_illegal():
             raise AssertionError(f"result() accepted the illegal action {bad!r}")
 
 
+# [EN] Verify State immutability: result() returns a new frozen State instance.
+# [AR] التحقق من ثبات الحالة وعدم إمكانية تعديل حقولها بعد الإنشاء
 def test_result_does_not_change_old_state():
     game = ConnectFour()
     state = game.initial_state()
@@ -91,6 +116,8 @@ def test_result_does_not_change_old_state():
         raise AssertionError("State should be immutable")
 
 
+# [EN] Verify horizontal 4-in-a-row win detection, utility, and empty actions().
+# [AR] التحقق من رصد الفوز الأفقي وإيقاف اللعب وتحديد خانات الفوز الصحيحة
 def test_horizontal_win():
     game = ConnectFour()
     state = play(game, game.initial_state(), [0, 0, 1, 1, 2, 2, 3])
@@ -101,6 +128,8 @@ def test_horizontal_win():
     assert game.actions(state) == []
 
 
+# [EN] Verify vertical 4-in-a-row win detection for Player 2.
+# [AR] التحقق من رصد الفوز الرأسي للاعب الثاني في العمود الأول
 def test_vertical_win():
     game = ConnectFour()
     state = play(game, game.initial_state(), [6, 0, 6, 0, 6, 0, 5, 0])   # player 2 wins in column 0
@@ -109,6 +138,8 @@ def test_vertical_win():
     assert game.utility(state, 2) == 1 and game.utility(state, 1) == -1
 
 
+# [EN] Verify up-right diagonal 4-in-a-row win detection.
+# [AR] التحقق من رصد الفوز القطري المتجه لأعلى يميناً
 def test_diagonal_up_right_win():
     game = ConnectFour()
     #   player 1 builds (0,0) (1,1) (2,2) (3,3)
@@ -118,6 +149,8 @@ def test_diagonal_up_right_win():
     assert state.winning_cells == ((0, 0), (1, 1), (2, 2), (3, 3))
 
 
+# [EN] Verify up-left diagonal 4-in-a-row win detection.
+# [AR] التحقق من رصد الفوز القطري المتجه لأعلى يساراً
 def test_diagonal_up_left_win():
     game = ConnectFour()
     #   player 1 builds (0,6) (1,5) (2,4) (3,3): the mirror of the test above
@@ -127,6 +160,8 @@ def test_diagonal_up_left_win():
     assert state.winning_cells == ((0, 6), (1, 5), (2, 4), (3, 3))
 
 
+# [EN] Verify bridging two pairs into 5-in-a-row highlights all 5 winning discs.
+# [AR] التحقق من أن تشكيل خط من خمسة أقراص يميز جميع الخانات الخمس معاً
 def test_five_in_a_row_highlights_all_cells():
     game = ConnectFour()
     # player 1 has 0, 1, 3, 4 on the bottom row, then fills the gap at 2
@@ -135,6 +170,8 @@ def test_five_in_a_row_highlights_all_cells():
     assert state.winning_cells == tuple((0, c) for c in range(5))
 
 
+# [EN] Deterministic sequence that fills all 42 cells with zero winning lines (draw).
+# [AR] تسلسل حركات معروف يملأ جميع خانات اللوحة دون وجود أي خط فائز لاختبار التعادل
 def draw_moves():
     """A known full-board game with no winner.
 
@@ -148,6 +185,8 @@ def draw_moves():
             6, 6, 6, 6, 6, 6]
 
 
+# [EN] Verify full board with no winner reports terminal state and utility 0 for both players.
+# [AR] التحقق من أن امتلاء اللوحة دون فائز يُحسب تعادلاً بمنفعة صفرية للطرفين
 def test_full_board_draw():
     game = ConnectFour()
     state = play(game, game.initial_state(), draw_moves())
@@ -158,6 +197,8 @@ def test_full_board_draw():
     assert game.actions(state) == []
 
 
+# [EN] Verify winning on move 42 (last empty cell) counts as a win rather than a draw.
+# [AR] التحقق من أن الفوز في الحركة الثانية والأربعين الأخيرة يُحتسب فوزاً لا تعادلاً
 def test_win_on_last_move_is_a_win():
     """When the 42nd disc (board full) makes 4 in a row, it is a win, not a draw."""
     game = ConnectFour()
@@ -176,6 +217,8 @@ def test_win_on_last_move_is_a_win():
     assert state.last_move in state.winning_cells
 
 
+# [EN] Verify result() rejects any action attempted after a game has already terminated.
+# [AR] التحقق من منع تنفيذ أي حركة بعد انتهاء المباراة
 def test_game_over_rejects_moves():
     game = ConnectFour()
     state = play(game, game.initial_state(), [0, 0, 1, 1, 2, 2, 3])
@@ -187,6 +230,8 @@ def test_game_over_rejects_moves():
         raise AssertionError("result() must refuse moves after the game is over")
 
 
+# [EN] Fuzz test: 200 seeded random full games asserting disc counts and terminal invariants.
+# [AR] اختبار شامل لمئتي مباراة عشوائية كاملة للتحقق من سلامة أعداد الأقراص ونهاية كل مباراة
 def test_random_full_games():
     """200 random games: every game ends in a valid terminal state and the counts stay consistent."""
     game = ConnectFour()
@@ -208,6 +253,8 @@ def test_random_full_games():
         assert game.utility(state, 1) == -game.utility(state, 2)
 
 
+# [EN] Execute all test_* functions and print a summary line.
+# [AR] تشغيل كل دوال الاختبار في هذا الملف وطباعة ملخص النجاح
 def run_all():
     """Run every test_* function of this file and print a summary."""
     tests = [(name, func) for name, func in globals().items() if name.startswith("test_") and callable(func)]
