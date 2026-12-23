@@ -43,7 +43,9 @@
 
 ## 📌 1. نظرة عامة، توصيف المشكلة، وأهداف المشروع (Project Overview, Problem Statement & Objectives)
 
-$$\text{Immutable State} \rightarrow \text{Legal Columns \& Move Ordering} \rightarrow \text{Depth-Limited Minimax }(\alpha\text{-}\beta) \rightarrow \text{Window Heuristic} \rightarrow \text{Optimal Column}$$
+```math
+\text{Immutable State} \rightarrow \text{Legal Columns + Move Ordering} \rightarrow \text{Depth-Limited Minimax }(\alpha\text{-}\beta) \rightarrow \text{Window Heuristic} \rightarrow \text{Optimal Column}
+```
 
 ### 1.1 توصيف المشكلة البحثية في الذكاء الاصطناعي (Problem Statement)
 *تُمثل لعبة **Connect Four** مسألة كلاسيكية في البحث التنافسي (`Adversarial Search`) ونظرية الألعاب (`Game Theory`)؛ إذ رغم بساطة قواعدها فإن اتساع فضاء حالاتها وطبيعة التهديدات المتقاطعة تجعل البحث الشامل غير عملي في الوقت الحقيقي:*
@@ -180,11 +182,20 @@ flowchart LR
 ### 4.1 خوارزمية `Depth-Limited Minimax` مع تفضيل الفوز الأسرع (`Faster-Win / Slower-Loss Scoring`)
 في [`ai/minimax.py`](./ai/minimax.py)، يُحدد نوع العقدة في كل مستوى عبر الاستعلام الديناميكي `game.player(state) == my_player` (دون افتراض تناوب منطقي ثابت)، وتستخدم الحالات النهائية الصيغة:
 
-$$\text{terminal\_value}(s, d, p_{\text{AI}}) = \text{Utility}(s, p_{\text{AI}}) \times (\text{WIN\_SCORE} + d), \qquad \text{WIN\_SCORE} = 1{,}000{,}000$$
+```math
+\text{terminal\_value}(s, d, p_{\text{AI}}) = \text{Utility}(s, p_{\text{AI}}) \times (\text{WIN\_SCORE} + d), \qquad \text{WIN\_SCORE} = 1{,}000{,}000
+```
 
 بما أن `d` هو **العمق المتبقي**، فإن الفوز الأقرب (بعمق متبقٍ أكبر) يحصل على درجة أعلى، والخسارة الأبعد (بعمق متبقٍ أصغر) تكون أقل سوءاً؛ مما يجعل الوكيل يختار دائماً **أسرع فوز وأبطأ خسارة**:
 
-$$V(s, d) = \begin{cases} \text{Utility}(s, p_{\text{AI}}) \times (10^{6} + d) & \text{if } \text{is\_terminal}(s) \\ \text{Evaluate}(s, p_{\text{AI}}) & \text{if } d = 0 \\ \max_{a \in \text{Actions}(s)} V(\text{Result}(s, a), d - 1) & \text{if } \text{Player}(s) = p_{\text{AI}} \;\;(\text{MAX Node}) \\ \min_{a \in \text{Actions}(s)} V(\text{Result}(s, a), d - 1) & \text{if } \text{Player}(s) \neq p_{\text{AI}} \;\;(\text{MIN Node}) \end{cases}$$
+```math
+V(s, d) = \begin{cases}
+\text{Utility}(s, p_{\text{AI}}) \times (10^{6} + d) & \text{if } \text{is\_terminal}(s) \\
+\text{Evaluate}(s, p_{\text{AI}}) & \text{if } d = 0 \\
+\max_{a \in \text{Actions}(s)} V(\text{Result}(s, a), d - 1) & \text{if } \text{Player}(s) = p_{\text{AI}} \;\;(\text{MAX Node}) \\
+\min_{a \in \text{Actions}(s)} V(\text{Result}(s, a), d - 1) & \text{if } \text{Player}(s) \neq p_{\text{AI}} \;\;(\text{MIN Node})
+\end{cases}
+```
 
 ```mermaid
 flowchart TD
@@ -219,7 +230,9 @@ flowchart TD
 ### 4.3 دالة التقييم الاستدلالية الموضعية (`Window-Based Heuristic Evaluation`)
 عند الوصول إلى حد العمق (`depth == 0`) في حالة غير نهائية، تحسب الدالة `evaluate(game, state, player)` في [`ai/evaluation.py`](./ai/evaluation.py) قيمة الموقف عبر العمود الأوسط وجميع النوافذ الـ $69$ (`WINDOWS`):
 
-$$\text{Evaluate}(s, p) = 3 \times \big(\text{Center}(p) - \text{Center}(3-p)\big) + \sum_{w \in \text{WINDOWS}} \text{score\_window}(w, p)$$
+```math
+\text{Evaluate}(s, p) = 3 \times \big(\text{Center}(p) - \text{Center}(3-p)\big) + \sum_{w \in \text{WINDOWS}} \text{score\_window}(w, p)
+```
 
 | نمط النافذة / الموضع (`Pattern`) | الثابت البرمجي (`Constant`) | الوزن (`Weight`) | التفسير الاستراتيجي بالعربية |
 | :--- | :---: | :---: | :--- |
