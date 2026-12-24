@@ -25,6 +25,8 @@
 - 💻 **GitHub Repository (مستودع المشروع الرسمي):** [Connect-Four-AI](https://github.com/Mohamed-Tamer-Ai/Connect-Four-AI)
 - 📜 **Architecture Contract (عقد المعمارية وتسمية الوحدات):** [CONTRACT.md](./CONTRACT.md)
 - 🚀 **Main Entry Point (نقطة تشغيل النظام):** [main.py](./main.py)
+- 📄 **Project Summary PDF (ملخص المشروع):** [Connect Four.pdf](./docs/Connect%20Four.pdf)
+- 📘 **Line-by-Line Arabic Code Guide (شرح الكود سطر سطر):** [شرح_Connect_Four_سطر_سطر.pdf](./docs/شرح_Connect_Four_سطر_سطر.pdf)
 
 ---
 
@@ -350,6 +352,9 @@ Connect-Four-AI/
 │   ├── test_rules.py               # 16 اختباراً لقواعد Connect Four شاملةً محاكاة 200 مباراة عشوائية
 │   ├── test_minimax.py             # 12 اختباراً لصحة Minimax و Alpha-Beta و Move Ordering و التقييم
 │   └── benchmark.py                # قياس سرعة الحركات، أثر التقليم، ودوري المقارنة بين المستويات
+├── docs/                           # ملفات التوثيق والشرح بصيغة PDF (Documentation PDFs)
+│   ├── Connect Four.pdf            # ملخص فكرة المشروع والقواعد والذكاء الاصطناعي ومستويات الصعوبة
+│   └── شرح_Connect_Four_سطر_سطر.pdf    # شرح الكود كامل سطر سطر بالعامية المصرية (34 صفحة)
 ├── CONTRACT.md                     # وثيقة العقد الهندسي المشترك وتسمية الوحدات للفريق
 ├── main.py                         # نقطة الدخول الرئيسية لاختيار الواجهة ونمط اللعب والصعوبة
 ├── .gitignore                      # استبعاد ملفات الكاش وبيئات التطوير (__pycache__, .vscode, .idea)
